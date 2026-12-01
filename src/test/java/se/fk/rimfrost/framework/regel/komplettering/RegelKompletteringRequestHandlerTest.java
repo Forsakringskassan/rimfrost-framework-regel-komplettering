@@ -75,14 +75,15 @@ class RegelKompletteringRequestHandlerTest extends AbstractRegelKompletteringTes
       var handlaggningId = UUID.randomUUID();
       var handlaggning = createHandlaggning();
 
-      Mockito.when(handlaggningAdapter.readHandlaggning(handlaggningId)).thenReturn(handlaggning);
+      Mockito.when(handlaggningAdapter.readHandlaggning(DEFAULT_HANDLAGGNING_INSTANCE_BASE_URL, handlaggningId))
+            .thenReturn(handlaggning);
       Mockito.when(regelKompletteringService.isKompletteringRequired(Mockito.any())).thenReturn(false);
 
-      regelKafkaConnector.sendRegelRequest(handlaggningId.toString());
+      regelKafkaConnector.sendRegelRequest(DEFAULT_HANDLAGGNING_INSTANCE_BASE_URL, handlaggningId.toString());
       var response = regelKafkaConnector.waitForRegelResponse();
 
       assertEquals(Utfall.JA, response.getData().getUtfall());
-      verify(handlaggningAdapter).readHandlaggning(handlaggningId);
+      verify(handlaggningAdapter).readHandlaggning(DEFAULT_HANDLAGGNING_INSTANCE_BASE_URL, handlaggningId);
       verify(regelKompletteringService).isKompletteringRequired(Mockito.any());
       verifyNoInteractions(oulUppgiftService);
    }
@@ -94,15 +95,16 @@ class RegelKompletteringRequestHandlerTest extends AbstractRegelKompletteringTes
       var handlaggningId = UUID.randomUUID();
       var handlaggning = createHandlaggning();
 
-      Mockito.when(handlaggningAdapter.readHandlaggning(handlaggningId)).thenReturn(handlaggning);
+      Mockito.when(handlaggningAdapter.readHandlaggning(DEFAULT_HANDLAGGNING_INSTANCE_BASE_URL, handlaggningId))
+            .thenReturn(handlaggning);
       Mockito.when(regelKompletteringService.isKompletteringRequired(Mockito.any())).thenReturn(true);
 
       var captor = ArgumentCaptor.forClass(OulUppgiftSpec.class);
       Mockito.doNothing().when(oulUppgiftService).createOulUppgift(captor.capture());
 
-      regelKafkaConnector.sendRegelRequest(handlaggningId.toString());
+      regelKafkaConnector.sendRegelRequest(DEFAULT_HANDLAGGNING_INSTANCE_BASE_URL, handlaggningId.toString());
 
-      verify(handlaggningAdapter, timeout(5000)).readHandlaggning(handlaggningId);
+      verify(handlaggningAdapter, timeout(5000)).readHandlaggning(DEFAULT_HANDLAGGNING_INSTANCE_BASE_URL, handlaggningId);
       verify(regelKompletteringService, timeout(5000)).isKompletteringRequired(Mockito.any());
       verify(oulUppgiftService, timeout(5000)).createOulUppgift(Mockito.any());
       var oulUppgiftSpec = captor.getValue();
@@ -123,17 +125,19 @@ class RegelKompletteringRequestHandlerTest extends AbstractRegelKompletteringTes
    }
 
    @Test
-   @DisplayName("FRKOMP-FR-07.1: OUL uppgift is created with aktivitetId and processvyUrl from the regel request")
-   void should_include_aktivitet_id_and_processvy_url_in_oul_spec() throws Exception
+   @DisplayName("FRKOMP-FR-03.9, FRKOMP-FR-09.1: OUL uppgift is created with aktivitetId, processvyUrl and handlaggning instance base url from the regel request")
+   void should_include_aktivitet_id_processvy_url_and_handlaggning_base_url_in_oul_spec() throws Exception
    {
       var handlaggningId = UUID.randomUUID();
       var handlaggning = createHandlaggning();
+      var handlaggningInstanceBaseUrl = "http://handlaggning.url";
 
-      Mockito.when(handlaggningAdapter.readHandlaggning(handlaggningId)).thenReturn(handlaggning);
+      Mockito.when(handlaggningAdapter.readHandlaggning(handlaggningInstanceBaseUrl, handlaggningId)).thenReturn(handlaggning);
       Mockito.when(regelKompletteringService.isKompletteringRequired(Mockito.any())).thenReturn(true);
 
       var payload = RegelTestData.newRegelRequestMessagePayload(handlaggningId.toString());
       payload.getData().setProcessvyUrl("/process/vah");
+      payload.getData().setHandlaggningInstanceBaseUrl(handlaggningInstanceBaseUrl);
       inMemoryConnector.source(RegelKafkaConnector.regelRequestsChannel).send(payload);
 
       var captor = ArgumentCaptor.forClass(OulUppgiftSpec.class);
@@ -142,6 +146,7 @@ class RegelKompletteringRequestHandlerTest extends AbstractRegelKompletteringTes
 
       assertEquals(UUID.fromString(payload.getData().getAktivitetId()), oulUppgiftSpec.aktivitetId());
       assertEquals("/process/vah", oulUppgiftSpec.processvyUrl());
+      assertEquals(handlaggningInstanceBaseUrl, oulUppgiftSpec.handlaggningInstanceBaseUrl());
    }
 
    @Test
@@ -151,10 +156,11 @@ class RegelKompletteringRequestHandlerTest extends AbstractRegelKompletteringTes
       var handlaggningId = UUID.randomUUID();
       var handlaggning = createHandlaggning();
 
-      Mockito.when(handlaggningAdapter.readHandlaggning(handlaggningId)).thenReturn(handlaggning);
+      Mockito.when(handlaggningAdapter.readHandlaggning(DEFAULT_HANDLAGGNING_INSTANCE_BASE_URL, handlaggningId))
+            .thenReturn(handlaggning);
       Mockito.when(regelKompletteringService.isKompletteringRequired(Mockito.any())).thenReturn(true);
 
-      regelKafkaConnector.sendRegelRequest(handlaggningId.toString());
+      regelKafkaConnector.sendRegelRequest(DEFAULT_HANDLAGGNING_INSTANCE_BASE_URL, handlaggningId.toString());
 
       var captor = ArgumentCaptor.forClass(OulUppgiftSpec.class);
       verify(oulUppgiftService, timeout(5000)).createOulUppgift(captor.capture());
@@ -170,14 +176,15 @@ class RegelKompletteringRequestHandlerTest extends AbstractRegelKompletteringTes
    {
       var handlaggningId = UUID.randomUUID();
 
-      Mockito.when(handlaggningAdapter.readHandlaggning(handlaggningId)).thenThrow(new RuntimeException());
+      Mockito.when(handlaggningAdapter.readHandlaggning(DEFAULT_HANDLAGGNING_INSTANCE_BASE_URL, handlaggningId))
+            .thenThrow(new RuntimeException());
 
-      regelKafkaConnector.sendRegelRequest(handlaggningId.toString());
+      regelKafkaConnector.sendRegelRequest(DEFAULT_HANDLAGGNING_INSTANCE_BASE_URL, handlaggningId.toString());
       var response = regelKafkaConnector.waitForRegelResponse();
 
       assertEquals(Utfall.ERROR, response.getData().getUtfall());
       assertEquals(RegelFelkod.RIMFROST_OTHER, response.getData().getError().getFelkod());
-      verify(handlaggningAdapter).readHandlaggning(handlaggningId);
+      verify(handlaggningAdapter).readHandlaggning(DEFAULT_HANDLAGGNING_INSTANCE_BASE_URL, handlaggningId);
       verifyNoInteractions(regelKompletteringService);
       verifyNoInteractions(oulUppgiftService);
    }
@@ -189,15 +196,16 @@ class RegelKompletteringRequestHandlerTest extends AbstractRegelKompletteringTes
       var handlaggningId = UUID.randomUUID();
       var handlaggning = createHandlaggning();
 
-      Mockito.when(handlaggningAdapter.readHandlaggning(handlaggningId)).thenReturn(handlaggning);
+      Mockito.when(handlaggningAdapter.readHandlaggning(DEFAULT_HANDLAGGNING_INSTANCE_BASE_URL, handlaggningId))
+            .thenReturn(handlaggning);
       Mockito.when(regelKompletteringService.isKompletteringRequired(Mockito.any())).thenThrow(new RuntimeException());
 
-      regelKafkaConnector.sendRegelRequest(handlaggningId.toString());
+      regelKafkaConnector.sendRegelRequest(DEFAULT_HANDLAGGNING_INSTANCE_BASE_URL, handlaggningId.toString());
       var response = regelKafkaConnector.waitForRegelResponse();
 
       assertEquals(Utfall.ERROR, response.getData().getUtfall());
       assertEquals(RegelFelkod.RIMFROST_OTHER, response.getData().getError().getFelkod());
-      verify(handlaggningAdapter).readHandlaggning(handlaggningId);
+      verify(handlaggningAdapter).readHandlaggning(DEFAULT_HANDLAGGNING_INSTANCE_BASE_URL, handlaggningId);
       verify(regelKompletteringService).isKompletteringRequired(Mockito.any());
       verifyNoInteractions(oulUppgiftService);
    }
@@ -209,16 +217,17 @@ class RegelKompletteringRequestHandlerTest extends AbstractRegelKompletteringTes
       var handlaggningId = UUID.randomUUID();
       var handlaggning = createHandlaggning();
 
-      Mockito.when(handlaggningAdapter.readHandlaggning(handlaggningId)).thenReturn(handlaggning);
+      Mockito.when(handlaggningAdapter.readHandlaggning(DEFAULT_HANDLAGGNING_INSTANCE_BASE_URL, handlaggningId))
+            .thenReturn(handlaggning);
       Mockito.when(regelKompletteringService.isKompletteringRequired(Mockito.any())).thenReturn(true);
       Mockito.doThrow(new RuntimeException()).when(oulUppgiftService).createOulUppgift(Mockito.any());
 
-      regelKafkaConnector.sendRegelRequest(handlaggningId.toString());
+      regelKafkaConnector.sendRegelRequest(DEFAULT_HANDLAGGNING_INSTANCE_BASE_URL, handlaggningId.toString());
       var response = regelKafkaConnector.waitForRegelResponse();
 
       assertEquals(Utfall.ERROR, response.getData().getUtfall());
       assertEquals(RegelFelkod.RIMFROST_OTHER, response.getData().getError().getFelkod());
-      verify(handlaggningAdapter).readHandlaggning(handlaggningId);
+      verify(handlaggningAdapter).readHandlaggning(DEFAULT_HANDLAGGNING_INSTANCE_BASE_URL, handlaggningId);
       verify(regelKompletteringService).isKompletteringRequired(Mockito.any());
    }
 
@@ -230,11 +239,12 @@ class RegelKompletteringRequestHandlerTest extends AbstractRegelKompletteringTes
       var handlaggning = createHandlaggning();
       var identitet = ImmutableIdtyp.builder().typId("PERSONNR").varde("19901010-1234").build();
 
-      Mockito.when(handlaggningAdapter.readHandlaggning(handlaggningId)).thenReturn(handlaggning);
+      Mockito.when(handlaggningAdapter.readHandlaggning(DEFAULT_HANDLAGGNING_INSTANCE_BASE_URL, handlaggningId))
+            .thenReturn(handlaggning);
       Mockito.when(regelKompletteringService.isKompletteringRequired(Mockito.any())).thenReturn(true);
       Mockito.when(regelKompletteringService.getPrenumerationsIdentiteter(Mockito.any())).thenReturn(List.of(identitet));
 
-      regelKafkaConnector.sendRegelRequest(handlaggningId.toString());
+      regelKafkaConnector.sendRegelRequest(DEFAULT_HANDLAGGNING_INSTANCE_BASE_URL, handlaggningId.toString());
 
       verify(identitetPrenumerationAdapter, timeout(5000)).createPrenumeration(Mockito.any());
       verify(oulUppgiftService, timeout(5000)).createOulUppgift(Mockito.any());
@@ -248,11 +258,12 @@ class RegelKompletteringRequestHandlerTest extends AbstractRegelKompletteringTes
       var handlaggning = createHandlaggning();
       var identitet = ImmutableIdtyp.builder().typId("PERSONNR").varde("19901010-1234").build();
 
-      Mockito.when(handlaggningAdapter.readHandlaggning(handlaggningId)).thenReturn(handlaggning);
+      Mockito.when(handlaggningAdapter.readHandlaggning(DEFAULT_HANDLAGGNING_INSTANCE_BASE_URL, handlaggningId))
+            .thenReturn(handlaggning);
       Mockito.when(regelKompletteringService.isKompletteringRequired(Mockito.any())).thenReturn(true);
       Mockito.when(regelKompletteringService.getPrenumerationsIdentiteter(Mockito.any())).thenReturn(List.of(identitet));
 
-      regelKafkaConnector.sendRegelRequest(handlaggningId.toString());
+      regelKafkaConnector.sendRegelRequest(DEFAULT_HANDLAGGNING_INSTANCE_BASE_URL, handlaggningId.toString());
 
       verify(oulUppgiftService, timeout(5000)).createOulUppgift(Mockito.any());
       var order = inOrder(identitetPrenumerationAdapter, oulUppgiftService);
@@ -268,7 +279,8 @@ class RegelKompletteringRequestHandlerTest extends AbstractRegelKompletteringTes
       var handlaggning = createHandlaggning();
       var identitet = ImmutableIdtyp.builder().typId("PERSONNR").varde("19901010-1234").build();
 
-      Mockito.when(handlaggningAdapter.readHandlaggning(handlaggningId)).thenReturn(handlaggning);
+      Mockito.when(handlaggningAdapter.readHandlaggning(DEFAULT_HANDLAGGNING_INSTANCE_BASE_URL, handlaggningId))
+            .thenReturn(handlaggning);
       Mockito.when(regelKompletteringService.isKompletteringRequired(Mockito.any())).thenReturn(true);
       Mockito.when(regelKompletteringService.getPrenumerationsIdentiteter(Mockito.any())).thenReturn(List.of(identitet));
       Mockito
@@ -276,7 +288,7 @@ class RegelKompletteringRequestHandlerTest extends AbstractRegelKompletteringTes
                   "unavailable"))
             .when(identitetPrenumerationAdapter).createPrenumeration(Mockito.any());
 
-      regelKafkaConnector.sendRegelRequest(handlaggningId.toString());
+      regelKafkaConnector.sendRegelRequest(DEFAULT_HANDLAGGNING_INSTANCE_BASE_URL, handlaggningId.toString());
       var response = regelKafkaConnector.waitForRegelResponse();
 
       assertEquals(Utfall.ERROR, response.getData().getUtfall());
@@ -294,7 +306,8 @@ class RegelKompletteringRequestHandlerTest extends AbstractRegelKompletteringTes
       Mockito.when(regelKompletteringService.isKompletteringRequired(Mockito.any())).thenReturn(false);
       Mockito.doNothing().when(oulUppgiftService).endOulUppgift(eq(DEFAULT_UPPGIFT_ID), Mockito.any());
       Mockito.doNothing().when(oulUppgiftService).cleanupCorrelation(handlaggningId);
-      Mockito.when(handlaggningAdapter.updateHandlaggning(Mockito.any())).thenReturn(Mockito.mock(HandlaggningUpdate.class));
+      Mockito.when(handlaggningAdapter.updateHandlaggning(eq(DEFAULT_HANDLAGGNING_INSTANCE_BASE_URL), Mockito.any()))
+            .thenReturn(Mockito.mock(HandlaggningUpdate.class));
 
       regelKompletteringRequestHandler.handleKompletteringDone(handlaggning);
       var response = regelKafkaConnector.waitForRegelResponse();
@@ -303,7 +316,7 @@ class RegelKompletteringRequestHandlerTest extends AbstractRegelKompletteringTes
       verify(regelKompletteringService).isKompletteringRequired(Mockito.any());
       verify(oulUppgiftService).endOulUppgift(eq(DEFAULT_UPPGIFT_ID), Mockito.any());
       verify(oulUppgiftService).cleanupCorrelation(handlaggningId);
-      verify(handlaggningAdapter).updateHandlaggning(Mockito.any());
+      verify(handlaggningAdapter).updateHandlaggning(eq(DEFAULT_HANDLAGGNING_INSTANCE_BASE_URL), Mockito.any());
    }
 
    @Test
@@ -315,11 +328,13 @@ class RegelKompletteringRequestHandlerTest extends AbstractRegelKompletteringTes
 
       var captor = ArgumentCaptor.forClass(HandlaggningUpdate.class);
 
-      Mockito.when(handlaggningAdapter.readHandlaggning(handlaggningId)).thenReturn(handlaggning);
+      Mockito.when(handlaggningAdapter.readHandlaggning(DEFAULT_HANDLAGGNING_INSTANCE_BASE_URL, handlaggningId))
+            .thenReturn(handlaggning);
       Mockito.when(regelKompletteringService.isKompletteringRequired(Mockito.any())).thenReturn(false);
       Mockito.doNothing().when(oulUppgiftService).endOulUppgift(eq(DEFAULT_UPPGIFT_ID), Mockito.any());
       Mockito.doNothing().when(oulUppgiftService).cleanupCorrelation(handlaggningId);
-      Mockito.when(handlaggningAdapter.updateHandlaggning(captor.capture())).thenReturn(Mockito.mock(HandlaggningUpdate.class));
+      Mockito.when(handlaggningAdapter.updateHandlaggning(eq(DEFAULT_HANDLAGGNING_INSTANCE_BASE_URL), captor.capture()))
+            .thenReturn(Mockito.mock(HandlaggningUpdate.class));
 
       regelKompletteringRequestHandler.handleKompletteringDone(handlaggning);
 
@@ -330,7 +345,7 @@ class RegelKompletteringRequestHandlerTest extends AbstractRegelKompletteringTes
       verify(regelKompletteringService).isKompletteringRequired(Mockito.any());
       verify(oulUppgiftService).endOulUppgift(eq(DEFAULT_UPPGIFT_ID), Mockito.any());
       verify(oulUppgiftService).cleanupCorrelation(handlaggningId);
-      verify(handlaggningAdapter).updateHandlaggning(Mockito.any());
+      verify(handlaggningAdapter).updateHandlaggning(eq(DEFAULT_HANDLAGGNING_INSTANCE_BASE_URL), Mockito.any());
    }
 
    @Test
@@ -444,7 +459,8 @@ class RegelKompletteringRequestHandlerTest extends AbstractRegelKompletteringTes
       Mockito.when(regelKompletteringService.isKompletteringRequired(Mockito.any())).thenReturn(false);
       Mockito.doNothing().when(oulUppgiftService).endOulUppgift(eq(DEFAULT_UPPGIFT_ID), Mockito.any());
       Mockito.doNothing().when(oulUppgiftService).cleanupCorrelation(handlaggningId);
-      Mockito.when(handlaggningAdapter.updateHandlaggning(Mockito.any())).thenThrow(new RuntimeException());
+      Mockito.when(handlaggningAdapter.updateHandlaggning(eq(DEFAULT_HANDLAGGNING_INSTANCE_BASE_URL), Mockito.any()))
+            .thenThrow(new RuntimeException());
 
       regelKompletteringRequestHandler.handleKompletteringDone(handlaggning);
       var response = regelKafkaConnector.waitForRegelResponse();

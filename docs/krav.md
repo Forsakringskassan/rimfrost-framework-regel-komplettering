@@ -57,6 +57,8 @@ underliggande ramverk upprepas inte.
   `replyTo`-topic. Prenumerationen ska registreras innan OUL-uppgiften skapas.
 - **FRKOMP-FR-03.8** Om skapande av prenumeration misslyckas ska ramverket skicka ett felsvar
   med felkod `RIMFROST_OTHER`. OUL-uppgiften ska inte skapas.
+- **FRKOMP-FR-03.9** Ramverket ska inkludera `aktivitetId` och `handlaggningInstanceBaseUrl`
+  från förfrågan med anropet till `OulUppgiftService.createOulUppgift()`.
 
 ### FRKOMP-FR-04 — Kompletteringsflöde via REST
 
@@ -77,7 +79,6 @@ underliggande ramverk upprepas inte.
 - **FRKOMP-FR-04.6** `RegelKompletteringService` ska använda en enda typparameter för
   svarsdata: samma datastruktur används både som returvärde för `readSvarData` (GET) och som
   request body för `registerSvar` (PATCH).
-- **FRKOMP-FR-04.7** `POST /done` ska returnera HTTP 404 om handläggning inte kan hittas.
 - **FRKOMP-FR-04.8** 404 fel vid REST-anrop för att avsluta OUL uppgift behandlas som lyckat anrop.
 - **FRKOMP-FR-04.9** `PATCH /{handlaggningId}` ska svara med HTTP 500 om konflikt fel uppstår 
   vid uppdatering av handläggning.
@@ -213,6 +214,8 @@ aktuell handläggning för att avgöra om kompletteringen är klar.
 - **FRKOMP-FR-11.6** *(ej testbar — konfigurationskrav)* Ramverket ska prenumerera på
   `IdentitetUppdateradEvent` från den topic som konfigureras i property
   `identitetprenumeration.reply-to-topic` (samma property som FRKOMP-FR-10.5).
+- **FRKOMP-FR-11.7** Fel vid läsning av korrelationsdata ska i likhet med FRKOMP-FR-11.5
+  tyst loggas utan att något felsvar skickas på Kafka.
 
 ---
 

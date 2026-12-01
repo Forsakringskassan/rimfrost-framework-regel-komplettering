@@ -57,7 +57,8 @@ class RegelKompletteringControllerSidCheckTest extends AbstractRegelKompletterin
    void get_should_return_403_when_sid_detected_and_handlaggare_lacks_permission() throws Exception
    {
       var handlaggning = createHandlaggning();
-      Mockito.when(handlaggningAdapter.readHandlaggning(any())).thenReturn(handlaggning);
+      Mockito.when(handlaggningAdapter.readHandlaggning(eq(DEFAULT_HANDLAGGNING_INSTANCE_BASE_URL), any()))
+            .thenReturn(handlaggning);
       Mockito.when(sidAdapter.containsSid(any())).thenReturn(true);
       givenHandlaggareIdentity("PERSONNR", "19901010-1234");
       Mockito.when(permissionsAdapter.hasSidPermission(any(), any())).thenReturn(false);
@@ -78,7 +79,8 @@ class RegelKompletteringControllerSidCheckTest extends AbstractRegelKompletterin
    void get_should_unassign_uppgift_before_403_when_sid_detected_and_no_permission() throws Exception
    {
       var handlaggning = createHandlaggning();
-      Mockito.when(handlaggningAdapter.readHandlaggning(any())).thenReturn(handlaggning);
+      Mockito.when(handlaggningAdapter.readHandlaggning(eq(DEFAULT_HANDLAGGNING_INSTANCE_BASE_URL), any()))
+            .thenReturn(handlaggning);
       Mockito.when(sidAdapter.containsSid(any())).thenReturn(true);
       givenHandlaggareIdentity("PERSONNR", "19901010-1234");
       Mockito.when(permissionsAdapter.hasSidPermission(any(), any())).thenReturn(false);
@@ -99,7 +101,8 @@ class RegelKompletteringControllerSidCheckTest extends AbstractRegelKompletterin
    void get_should_proceed_when_sid_detected_but_handlaggare_has_permission() throws Exception
    {
       var handlaggning = createHandlaggning();
-      Mockito.when(handlaggningAdapter.readHandlaggning(any())).thenReturn(handlaggning);
+      Mockito.when(handlaggningAdapter.readHandlaggning(eq(DEFAULT_HANDLAGGNING_INSTANCE_BASE_URL), any()))
+            .thenReturn(handlaggning);
       Mockito.when(sidAdapter.containsSid(any())).thenReturn(true);
       givenHandlaggareIdentity("PERSONNR", "19901010-1234");
       Mockito.when(permissionsAdapter.hasSidPermission(any(), any())).thenReturn(true);
@@ -119,7 +122,8 @@ class RegelKompletteringControllerSidCheckTest extends AbstractRegelKompletterin
    void get_should_check_permission_with_handlaggare_identity_when_sid_detected() throws Exception
    {
       var handlaggning = createHandlaggning();
-      Mockito.when(handlaggningAdapter.readHandlaggning(any())).thenReturn(handlaggning);
+      Mockito.when(handlaggningAdapter.readHandlaggning(eq(DEFAULT_HANDLAGGNING_INSTANCE_BASE_URL), any()))
+            .thenReturn(handlaggning);
       Mockito.when(sidAdapter.containsSid(any())).thenReturn(true);
       givenHandlaggareIdentity("PERSONNR", "19901010-1234");
       Mockito.when(permissionsAdapter.hasSidPermission(any(), any())).thenReturn(false);
@@ -140,7 +144,8 @@ class RegelKompletteringControllerSidCheckTest extends AbstractRegelKompletterin
    void get_should_skip_unassign_when_no_oul_uppgift_id_stored() throws Exception
    {
       var handlaggning = createHandlaggning();
-      Mockito.when(handlaggningAdapter.readHandlaggning(any())).thenReturn(handlaggning);
+      Mockito.when(handlaggningAdapter.readHandlaggning(eq(DEFAULT_HANDLAGGNING_INSTANCE_BASE_URL), any()))
+            .thenReturn(handlaggning);
       Mockito.when(sidAdapter.containsSid(any())).thenReturn(true);
       givenHandlaggareIdentity("PERSONNR", "19901010-1234");
       Mockito.when(permissionsAdapter.hasSidPermission(any(), any())).thenReturn(false);
@@ -162,7 +167,8 @@ class RegelKompletteringControllerSidCheckTest extends AbstractRegelKompletterin
    void get_should_still_return_403_when_unassign_fails() throws Exception
    {
       var handlaggning = createHandlaggning();
-      Mockito.when(handlaggningAdapter.readHandlaggning(any())).thenReturn(handlaggning);
+      Mockito.when(handlaggningAdapter.readHandlaggning(eq(DEFAULT_HANDLAGGNING_INSTANCE_BASE_URL), any()))
+            .thenReturn(handlaggning);
       Mockito.when(sidAdapter.containsSid(any())).thenReturn(true);
       givenHandlaggareIdentity("PERSONNR", "19901010-1234");
       Mockito.when(permissionsAdapter.hasSidPermission(any(), any())).thenReturn(false);
@@ -184,7 +190,8 @@ class RegelKompletteringControllerSidCheckTest extends AbstractRegelKompletterin
          throws Exception
    {
       var handlaggning = createHandlaggning();
-      Mockito.when(handlaggningAdapter.readHandlaggning(any())).thenReturn(handlaggning);
+      Mockito.when(handlaggningAdapter.readHandlaggning(eq(DEFAULT_HANDLAGGNING_INSTANCE_BASE_URL), any()))
+            .thenReturn(handlaggning);
       Mockito.when(sidAdapter.containsSid(any())).thenReturn(true);
       givenHandlaggareIdentity("PERSONNR", "19901010-1234");
       Mockito.doThrow(new PermissionsException(errorType, "permissions error"))
@@ -202,7 +209,8 @@ class RegelKompletteringControllerSidCheckTest extends AbstractRegelKompletterin
    void get_should_return_mapped_status_when_sid_throws(SidException.ErrorType errorType) throws Exception
    {
       var handlaggning = createHandlaggning();
-      Mockito.when(handlaggningAdapter.readHandlaggning(any())).thenReturn(handlaggning);
+      Mockito.when(handlaggningAdapter.readHandlaggning(eq(DEFAULT_HANDLAGGNING_INSTANCE_BASE_URL), any()))
+            .thenReturn(handlaggning);
       Mockito.doThrow(new SidException(errorType, "sid error")).when(sidAdapter).containsSid(any());
 
       RestAssured.given()
@@ -218,7 +226,8 @@ class RegelKompletteringControllerSidCheckTest extends AbstractRegelKompletterin
       var handlaggningId = UUID.randomUUID();
       var handlaggning = createHandlaggning();
 
-      Mockito.when(handlaggningAdapter.readHandlaggning(handlaggningId)).thenReturn(handlaggning);
+      Mockito.when(handlaggningAdapter.readHandlaggning(DEFAULT_HANDLAGGNING_INSTANCE_BASE_URL, handlaggningId))
+            .thenReturn(handlaggning);
       Mockito.when(sidAdapter.containsSid(Mockito.anyList())).thenReturn(true);
       Mockito.when(permissionsAdapter.hasSidPermission(any(), any())).thenReturn(false);
       RestAssured.given()
@@ -240,6 +249,7 @@ class RegelKompletteringControllerSidCheckTest extends AbstractRegelKompletterin
    {
       var correlationData = Mockito.mock(OulCorrelationData.class);
       Mockito.when(correlationData.oulUppgiftId()).thenReturn(oulUppgiftId);
+      Mockito.when(correlationData.handlaggningInstanceBaseUrl()).thenReturn(DEFAULT_HANDLAGGNING_INSTANCE_BASE_URL);
       Mockito.when(oulUppgiftService.getCorrelationData(any())).thenReturn(correlationData);
    }
 

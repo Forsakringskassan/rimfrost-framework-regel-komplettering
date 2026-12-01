@@ -5,6 +5,8 @@ import jakarta.inject.Inject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import se.fk.rimfrost.framework.handlaggning.adapter.HandlaggningAdapter;
+import se.fk.rimfrost.framework.regel.oul.logic.OulUppgiftService;
+
 import java.util.UUID;
 
 /**
@@ -25,6 +27,9 @@ public class IdentitetUppdateradEventHandler
    @Inject
    RegelKompletteringDoneHandler regelKompletteringDoneHandler;
 
+   @Inject
+   OulUppgiftService oulUppgiftService;
+
    /**
     * Processes an IdentitetUppdateradEvent by fetching the current handlaggning and
     * completing the komplettering if the yrkande is now complete (FRKOMP-FR-11.2, FR-11.3).
@@ -37,7 +42,15 @@ public class IdentitetUppdateradEventHandler
    {
       try
       {
-         var handlaggning = handlaggningAdapter.readHandlaggning(handlaggningId);
+         var correlationData = oulUppgiftService.getCorrelationData(handlaggningId);
+
+         if (correlationData == null)
+         {
+            LOGGER.error("Failed to read correlation data for handlaggningId: {}", handlaggningId);
+            return;
+         }
+
+         var handlaggning = handlaggningAdapter.readHandlaggning(correlationData.handlaggningInstanceBaseUrl(), handlaggningId);
          if (regelKompletteringService.isKompletteringRequired(handlaggning))
          {
             LOGGER.info("Komplettering still required for handlaggningId: {}, ignoring IdentitetUppdateradEvent",

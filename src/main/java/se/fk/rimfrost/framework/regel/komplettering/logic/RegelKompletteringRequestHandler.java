@@ -69,7 +69,7 @@ public class RegelKompletteringRequestHandler extends RegelRequestHandlerBase
       try
       {
          cloudEvent = createCloudEvent(request);
-         var handlaggning = getHandlaggning(request.handlaggningId(), cloudEvent);
+         var handlaggning = getHandlaggning(request.handlaggningInstanceBaseUrl(), request.handlaggningId(), cloudEvent);
          var erbjudandeNamn = erbjudandeReferensdata.getErbjudandeNamn(handlaggning.yrkande().ingangtypId());
 
          if (!regelKompletteringService.isKompletteringRequired(handlaggning))
@@ -99,6 +99,7 @@ public class RegelKompletteringRequestHandler extends RegelRequestHandlerBase
                .uppgiftSpecifikationId(regelConfig.getSpecifikation().getId())
                .uppgiftSpecifikationVersion(regelConfig.getSpecifikation().getVersion())
                .assignable(false)
+               .handlaggningInstanceBaseUrl(request.handlaggningInstanceBaseUrl())
                .build();
 
          oulUppgiftService.createOulUppgift(spec);
@@ -168,7 +169,7 @@ public class RegelKompletteringRequestHandler extends RegelRequestHandlerBase
             .build();
       try
       {
-         handlaggningAdapter.updateHandlaggning(handlaggningUpdate);
+         handlaggningAdapter.updateHandlaggning(correlation.handlaggningInstanceBaseUrl(), handlaggningUpdate);
       }
       catch (HandlaggningException e)
       {

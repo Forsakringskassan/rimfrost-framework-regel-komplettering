@@ -75,7 +75,8 @@ class RegelKompletteringControllerTest extends AbstractRegelKompletteringTestBas
    void setupHandlaggning() throws HandlaggningException
    {
       var handlaggning = createHandlaggning();
-      Mockito.when(handlaggningAdapter.readHandlaggning(any())).thenReturn(handlaggning);
+      Mockito.when(handlaggningAdapter.readHandlaggning(eq(DEFAULT_HANDLAGGNING_INSTANCE_BASE_URL), any()))
+            .thenReturn(handlaggning);
    }
 
    @Test
@@ -124,12 +125,12 @@ class RegelKompletteringControllerTest extends AbstractRegelKompletteringTestBas
    }
 
    @Test
-   @DisplayName("FRKOMP-FR-04.7: kompletteringDone returns 404 when handlaggning not found")
+   @DisplayName("FRKOMP-FR-04.10: kompletteringDone returns 404 when handlaggning not found")
    void should_return_404_on_done_when_handlaggning_not_found() throws HandlaggningException
    {
       var handlaggningId = UUID.randomUUID();
 
-      Mockito.when(handlaggningAdapter.readHandlaggning(handlaggningId))
+      Mockito.when(handlaggningAdapter.readHandlaggning(DEFAULT_HANDLAGGNING_INSTANCE_BASE_URL, handlaggningId))
             .thenThrow(new HandlaggningException(HandlaggningException.ErrorType.NOT_FOUND, "Handlaggning not found"));
       var response = RestAssured.given()
             .post("/api/test/" + handlaggningId + "/done")
@@ -145,7 +146,7 @@ class RegelKompletteringControllerTest extends AbstractRegelKompletteringTestBas
    {
       var handlaggningId = UUID.randomUUID();
 
-      Mockito.when(handlaggningAdapter.readHandlaggning(handlaggningId))
+      Mockito.when(handlaggningAdapter.readHandlaggning(DEFAULT_HANDLAGGNING_INSTANCE_BASE_URL, handlaggningId))
             .thenThrow(new HandlaggningException(HandlaggningException.ErrorType.UNEXPECTED_ERROR, "Unexpected error"));
       var response = RestAssured.given()
             .post("/api/test/" + handlaggningId + "/done")
@@ -177,17 +178,18 @@ class RegelKompletteringControllerTest extends AbstractRegelKompletteringTestBas
       var handlaggningId = UUID.randomUUID();
       var handlaggning = createHandlaggning();
 
-      Mockito.when(handlaggningAdapter.readHandlaggning(handlaggningId)).thenReturn(handlaggning);
+      Mockito.when(handlaggningAdapter.readHandlaggning(DEFAULT_HANDLAGGNING_INSTANCE_BASE_URL, handlaggningId))
+            .thenReturn(handlaggning);
       Mockito.when(sidAdapter.containsSid(Mockito.anyList())).thenReturn(false);
-      Mockito.when(regelKompletteringService.readSvarData(Mockito.any())).thenReturn("response");
+      Mockito.when(regelKompletteringService.readSvarData(any())).thenReturn("response");
       RestAssured.given()
             .get("/api/test/" + handlaggningId)
             .then()
             .statusCode(200);
 
-      verify(handlaggningAdapter).readHandlaggning(handlaggningId);
+      verify(handlaggningAdapter).readHandlaggning(DEFAULT_HANDLAGGNING_INSTANCE_BASE_URL, handlaggningId);
       verify(sidAdapter).containsSid(Mockito.anyList());
-      verify(regelKompletteringService).readSvarData(Mockito.any());
+      verify(regelKompletteringService).readSvarData(any());
    }
 
    @Test
@@ -198,8 +200,9 @@ class RegelKompletteringControllerTest extends AbstractRegelKompletteringTestBas
       var handlaggning = createHandlaggning();
       var requestBody = "";
 
-      Mockito.when(handlaggningAdapter.readHandlaggning(handlaggningId)).thenReturn(handlaggning);
-      Mockito.when(regelKompletteringService.registerSvar(Mockito.any(), eq(requestBody)))
+      Mockito.when(handlaggningAdapter.readHandlaggning(DEFAULT_HANDLAGGNING_INSTANCE_BASE_URL, handlaggningId))
+            .thenReturn(handlaggning);
+      Mockito.when(regelKompletteringService.registerSvar(any(), eq(requestBody)))
             .thenReturn(Mockito.mock(HandlaggningUpdate.class));
 
       RestAssured.given()
@@ -217,10 +220,11 @@ class RegelKompletteringControllerTest extends AbstractRegelKompletteringTestBas
       var handlaggning = createHandlaggning();
       var requestBody = "";
 
-      Mockito.when(handlaggningAdapter.readHandlaggning(handlaggningId)).thenReturn(handlaggning);
-      Mockito.when(regelKompletteringService.registerSvar(Mockito.any(), eq(requestBody)))
+      Mockito.when(handlaggningAdapter.readHandlaggning(DEFAULT_HANDLAGGNING_INSTANCE_BASE_URL, handlaggningId))
+            .thenReturn(handlaggning);
+      Mockito.when(regelKompletteringService.registerSvar(any(), eq(requestBody)))
             .thenReturn(Mockito.mock(HandlaggningUpdate.class));
-      Mockito.when(handlaggningAdapter.updateHandlaggning(Mockito.any()))
+      Mockito.when(handlaggningAdapter.updateHandlaggning(eq(DEFAULT_HANDLAGGNING_INSTANCE_BASE_URL), any()))
             .thenThrow(new HandlaggningException(HandlaggningException.ErrorType.CONFLICT, "Version conflict detected"));
 
       var response = RestAssured.given()
@@ -232,6 +236,25 @@ class RegelKompletteringControllerTest extends AbstractRegelKompletteringTestBas
       assertEquals(500, response.getCode());
       assertTrue(response.getMessage().matches("(?i).*conflict.*"));
       assertTrue(response.getMessage().matches("(?i).*programming fault.*"));
+   }
+
+   @Test
+   @DisplayName("FRKOMP-FR-04.5: PATCH returns 500 on missing correlation data")
+   void should_return_500_on_correlation_data_missing_during_patch() throws HandlaggningException
+   {
+      var handlaggningId = UUID.randomUUID();
+      var requestBody = "";
+
+      Mockito.when(oulUppgiftService.getCorrelationData(any())).thenReturn(null);
+
+      RestAssured.given()
+            .body(requestBody)
+            .patch("/api/test/" + handlaggningId)
+            .then()
+            .statusCode(500);
+
+      Mockito.verify(handlaggningAdapter, Mockito.never()).readHandlaggning(any(), any());
+      Mockito.verify(regelKompletteringService, Mockito.never()).registerSvar(any(), any());
    }
 
    @Test
@@ -266,7 +289,7 @@ class RegelKompletteringControllerTest extends AbstractRegelKompletteringTestBas
       assertTrue(response.getMessage().matches(NOT_ASSIGNED_PATTERN));
 
       verify(regelKompletteringService, never()).registerSvar(any(), any());
-      verify(handlaggningAdapter, never()).updateHandlaggning(any());
+      verify(handlaggningAdapter, never()).updateHandlaggning(any(), any());
    }
 
    @Test
@@ -331,14 +354,14 @@ class RegelKompletteringControllerTest extends AbstractRegelKompletteringTestBas
    void should_return_500_without_correlation_data_on_get() throws Exception
    {
       var handlaggningId = givenReadableHandlaggning();
-      Mockito.when(oulUppgiftService.getCorrelationData(Mockito.any())).thenReturn(null);
+      Mockito.when(oulUppgiftService.getCorrelationData(any())).thenReturn(null);
 
       RestAssured.given()
             .get("/api/test/" + handlaggningId)
             .then()
             .statusCode(500);
 
-      verify(regelKompletteringService, Mockito.never()).readSvarData(Mockito.any());
+      verify(regelKompletteringService, Mockito.never()).readSvarData(any());
    }
 
    @Test
@@ -380,9 +403,10 @@ class RegelKompletteringControllerTest extends AbstractRegelKompletteringTestBas
    {
       var handlaggningId = UUID.randomUUID();
       var handlaggning = createHandlaggning();
-      Mockito.when(handlaggningAdapter.readHandlaggning(handlaggningId)).thenReturn(handlaggning);
+      Mockito.when(handlaggningAdapter.readHandlaggning(DEFAULT_HANDLAGGNING_INSTANCE_BASE_URL, handlaggningId))
+            .thenReturn(handlaggning);
       Mockito.when(sidAdapter.containsSid(Mockito.anyList())).thenReturn(false);
-      Mockito.when(regelKompletteringService.readSvarData(Mockito.any())).thenReturn("response");
+      Mockito.when(regelKompletteringService.readSvarData(any())).thenReturn("response");
       return handlaggningId;
    }
 }
