@@ -2,6 +2,15 @@
 
 Changelog of rimfrost-framework-regel-komplettering.
 
+## 0.5.0 (2026-12-01)
+
+### Features
+
+-  Bump dependencies ([78273](https://github.com/Forsakringskassan/rimfrost-framework-regel-komplettering/commit/78273017c4ebd22) Lars Persson)  
+
+### Dependency updates
+
+- update forsakringskassan/.github digest to 1c8b290 ([a78b6](https://github.com/Forsakringskassan/rimfrost-framework-regel-komplettering/commit/a78b6e8a13aca61) renovate[bot])  
 ## 0.4.4 (2026-11-26)
 
 ### Bug Fixes
