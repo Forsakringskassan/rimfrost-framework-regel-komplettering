@@ -30,6 +30,7 @@ import se.fk.rimfrost.framework.regel.komplettering.presentation.rest.identity.U
 import se.fk.rimfrost.framework.regel.oul.jaxrsspec.controllers.generatedsource.RegelOulControllerApi;
 import se.fk.rimfrost.framework.regel.oul.jaxrsspec.controllers.generatedsource.model.GetUtokadUppgiftsbeskrivningResponse;
 import se.fk.rimfrost.framework.regel.oul.logic.OulUppgiftService;
+import se.fk.rimfrost.framework.regel.oul.logic.entity.OulCorrelationData;
 
 /**
  * Abstract base controller for komplettering endpoints. Extend with the regel's own
@@ -72,15 +73,16 @@ public abstract class RegelKompletteringController<T> implements RegelOulControl
     * Returns the data the handläggare needs to register the sökande's svar.
     *
     * @param handlaggningId the handlaggning under komplettering
-    * @return 200 with svar data, or 404/503 if handlaggning is unavailable
+    * @return 200 with response data, 404/503 if handlaggning is unavailable and 500 if correlation data cannot be read
     */
    @GET
    @Path("/{handlaggningId}")
    public Response getKomplettering(@PathParam("handlaggningId") UUID handlaggningId)
    {
-      var handlaggning = fetchHandlaggning(handlaggningId);
+      var correlationData = getOulCorrelationData(handlaggningId);
+      var handlaggning = fetchHandlaggning(correlationData.handlaggningInstanceBaseUrl(), handlaggningId);
       regelAccessGuard.verifyAccess(handlaggning);
-      var informationsaccess = buildInformationsaccess(handlaggningId);
+      var informationsaccess = buildInformationsaccess(correlationData);
       var data = kompletteringService.readSvarData(handlaggning);
       return Response.ok(new RegelKompletteringReadResponse<>(data, informationsaccess))
             .build();
@@ -97,10 +99,11 @@ public abstract class RegelKompletteringController<T> implements RegelOulControl
    public void patchKomplettering(@PathParam("handlaggningId") UUID handlaggningId,
          @Valid @NotNull T request)
    {
-      var handlaggning = fetchHandlaggning(handlaggningId);
+      var correlationData = getOulCorrelationData(handlaggningId);
+      var handlaggning = fetchHandlaggning(correlationData.handlaggningInstanceBaseUrl(), handlaggningId);
       regelAccessGuard.verifyAccess(handlaggning);
       var update = kompletteringService.registerSvar(handlaggning, request);
-      updateHandlaggning(handlaggningId, update);
+      updateHandlaggning(correlationData.handlaggningInstanceBaseUrl(), handlaggningId, update);
    }
 
    /**
@@ -124,16 +127,17 @@ public abstract class RegelKompletteringController<T> implements RegelOulControl
    @Path("/{handlaggningId}/done")
    public void markDone(@PathParam("handlaggningId") UUID handlaggningId)
    {
-      var handlaggning = fetchHandlaggning(handlaggningId);
+      var correlationData = getOulCorrelationData(handlaggningId);
+      var handlaggning = fetchHandlaggning(correlationData.handlaggningInstanceBaseUrl(), handlaggningId);
       regelAccessGuard.verifyAccess(handlaggning);
       regelKompletteringDoneHandler.handleKompletteringDone(handlaggning);
    }
 
-   private Handlaggning fetchHandlaggning(UUID handlaggningId)
+   private Handlaggning fetchHandlaggning(String handlaggningInstanceBaseUrl, UUID handlaggningId)
    {
       try
       {
-         return handlaggningAdapter.readHandlaggning(handlaggningId);
+         return handlaggningAdapter.readHandlaggning(handlaggningInstanceBaseUrl, handlaggningId);
       }
       catch (HandlaggningException e)
       {
@@ -141,11 +145,11 @@ public abstract class RegelKompletteringController<T> implements RegelOulControl
       }
    }
 
-   private void updateHandlaggning(UUID handlaggningId, HandlaggningUpdate update)
+   private void updateHandlaggning(String handlaggningInstanceBaseUrl, UUID handlaggningId, HandlaggningUpdate update)
    {
       try
       {
-         handlaggningAdapter.updateHandlaggning(update);
+         handlaggningAdapter.updateHandlaggning(handlaggningInstanceBaseUrl, update);
       }
       catch (HandlaggningException e)
       {
@@ -184,24 +188,29 @@ public abstract class RegelKompletteringController<T> implements RegelOulControl
 
    /**
     * Builds the informationsaccess data returned alongside the rule-specific response (FRKOMP-FR-06).
-    * Throws HTTP 500 when no correlation data is stored, since the uppgift cannot be identified
-    * without it.
     */
-   private Informationsaccess buildInformationsaccess(UUID handlaggningId)
+   private Informationsaccess buildInformationsaccess(OulCorrelationData correlationData)
    {
-      var correlation = oulUppgiftService.getCorrelationData(handlaggningId);
-      if (correlation == null)
+      var identity = userIdentityHolder.getIdentity();
+      var regel = regelConfigProvider.getConfig().getRegel();
+      return new Informationsaccess(
+            correlationData.oulUppgiftId(),
+            regel.getId(),
+            String.valueOf(regel.getVersion()),
+            new Anvandare(identity.typId(), identity.varde()));
+   }
+
+   private OulCorrelationData getOulCorrelationData(UUID handlaggningId)
+   {
+      var correlationData = oulUppgiftService.getCorrelationData(handlaggningId);
+
+      if (correlationData == null)
       {
          LOGGER.error("Correlation data not found for handlaggningId: {}", handlaggningId);
          throw new CorrelationDataReadException("Correlation data not found");
       }
-      var identity = userIdentityHolder.getIdentity();
-      var regel = regelConfigProvider.getConfig().getRegel();
-      return new Informationsaccess(
-            correlation.oulUppgiftId(),
-            regel.getId(),
-            String.valueOf(regel.getVersion()),
-            new Anvandare(identity.typId(), identity.varde()));
+
+      return correlationData;
    }
 
    private Response.Status toHttpStatus(HandlaggningException e)
