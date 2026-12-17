@@ -115,8 +115,7 @@ underliggande ramverk upprepas inte.
 - **FRKOMP-FR-05.9** Om SID detekteras ska ramverket kontrollera om den inloggade handläggaren har
   SID-rättigheter via `PermissionsAdapter.hasSidPermission()`. Handläggarens identitet (`typId`
   och `varde`) ska hämtas via `UserIdentityHolder.getIdentity()`, som håller den identitet som sparats av
-  `UserIdentityFilter` (FRKOMP-FR-08.2). Identiteten skickas till behörighetstjänsten som `anvandare: {typId, varde}`
-  (adapter-permissions 0.1.0, permissions-openapi 1.0.0).
+  `UserIdentityFilter` (FRKOMP-FR-08.2). Identiteten skickas till behörighetstjänsten som `anvandare: {typId, varde}`.
 - **FRKOMP-FR-05.10** Om handläggaren har SID-rättigheter ska den efterfrågade operationen utföras utan begränsning.
 - **FRKOMP-FR-05.11** *(ej testbar — konfigurationskrav)* Ramverket ska läsa adressen till SID-tjänsten från property `sid.api.base-url`.
 - **FRKOMP-FR-05.12** *(ej testbar — konfigurationskrav)* Ramverket ska läsa adressen till behörighetstjänsten från property `permissions.api.base-url`.
