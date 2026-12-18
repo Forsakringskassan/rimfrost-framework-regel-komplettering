@@ -2,6 +2,19 @@
 
 Changelog of rimfrost-framework-regel-komplettering.
 
+## 0.6.0 (2026-12-18)
+
+### Features
+
+-  bump rimfrost-adapter-permissions to 0.1.0 so the SID check sends anvandare as Idtyp (FKPOC-1653) ([02fa4](https://github.com/Forsakringskassan/rimfrost-framework-regel-komplettering/commit/02fa4485c997858) LisaWedin_Ductus)  
+
+### Bug Fixes
+
+-  åtgärda review-kommentarer (FKPOC-1653) ([a80b4](https://github.com/Forsakringskassan/rimfrost-framework-regel-komplettering/commit/a80b46e9cd2b7bf) LisaWedin_Ductus)  
+
+### Dependency updates
+
+- update dependency org.awaitility:awaitility to v4.4.0 ([795aa](https://github.com/Forsakringskassan/rimfrost-framework-regel-komplettering/commit/795aa7adda650bf) renovate[bot])  
 ## 0.5.0 (2026-12-01)
 
 ### Features
