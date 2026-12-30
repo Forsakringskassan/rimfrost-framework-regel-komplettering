@@ -1,10 +1,4 @@
 <ruleset>
   <rules>
-    <!-- 1.7.2 innehåller en breaking change i SpecVersion — kräver migrering av konsumenter -->
-    <rule groupId="se.fk.rimfrost.framework.regel" artifactId="rimfrost-framework-regel">
-      <ignoreVersions>
-        <ignoreVersion>1.7.2</ignoreVersion>
-      </ignoreVersions>
-    </rule>
   </rules>
 </ruleset>
