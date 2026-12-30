@@ -2,6 +2,22 @@
 
 Changelog of rimfrost-framework-regel-komplettering.
 
+## 0.7.0 (2026-12-30)
+
+### Features
+
+-  återställ dep-version och lägg till ignoreVersion för rimfrost-framework-regel 1.7.2 ([60b08](https://github.com/Forsakringskassan/rimfrost-framework-regel-komplettering/commit/60b0810aff39d41) Ulf Slunga)  
+-  bumpa rimfrost-framework-regel till 1.7.2 ([817db](https://github.com/Forsakringskassan/rimfrost-framework-regel-komplettering/commit/817db2c8e88fce4) Ulf Slunga)  
+-  lägg till dep-check workflow för interna beroenden ([58205](https://github.com/Forsakringskassan/rimfrost-framework-regel-komplettering/commit/582057af492308f) Ulf Slunga)  
+
+### Bug Fixes
+
+-  upgrade rimfrost-framework-regel-oul to 0.5.0 and align regel test jar to 1.7.2 ([af101](https://github.com/Forsakringskassan/rimfrost-framework-regel-komplettering/commit/af1016051592e97) Ulf Slunga)  
+-  **deps**  update dependency se.fk.rimfrost.framework.regel.oul:rimfrost-framework-regel-oul-openapi-jaxrs-spec to v0.0.6 ([1777d](https://github.com/Forsakringskassan/rimfrost-framework-regel-komplettering/commit/1777d68a5066759) renovate[bot])  
+
+### Dependency updates
+
+- update forsakringskassan/.github digest to 28e041c ([17a7a](https://github.com/Forsakringskassan/rimfrost-framework-regel-komplettering/commit/17a7a95a9bdf386) renovate[bot])  
 ## 0.6.0 (2026-12-18)
 
 ### Features
