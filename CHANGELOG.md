@@ -2,6 +2,12 @@
 
 Changelog of rimfrost-framework-regel-komplettering.
 
+## 0.7.2 (2026-12-30)
+
+### Bug Fixes
+
+-  bump rimfrost-framework-regel-oul to 0.5.1, rimfrost-framework-regel to 1.8.1, rimfrost-adapter-identity to 0.1.1 ([b3d78](https://github.com/Forsakringskassan/rimfrost-framework-regel-komplettering/commit/b3d78bda91348b6) Ulf Slunga)  
+
 ## 0.7.1 (2026-12-30)
 
 ### Bug Fixes
