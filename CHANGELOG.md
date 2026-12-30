@@ -2,6 +2,12 @@
 
 Changelog of rimfrost-framework-regel-komplettering.
 
+## 0.7.1 (2026-12-30)
+
+### Bug Fixes
+
+-  bump rimfrost-framework-regel to 1.8.0, rimfrost-framework-referensdata-interface to 1.2.0, rimfrost-adapter-permissions to 0.2.0, rimfrost-adapter-identity to 0.1.0, rimfrost-framework-identitet-prenumeration-adapter to 0.1.0 ([38f45](https://github.com/Forsakringskassan/rimfrost-framework-regel-komplettering/commit/38f4542da315e89) Ulf Slunga)  
+
 ## 0.7.0 (2026-12-30)
 
 ### Features
