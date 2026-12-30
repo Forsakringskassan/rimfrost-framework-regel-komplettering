@@ -41,14 +41,14 @@
     <dependency>
       <groupId>se.fk.rimfrost.framework.regel</groupId>
       <artifactId>rimfrost-framework-regel</artifactId>
-      <version>1.7.2</version>
+      <version>1.8.0</version>
       <classifier>tests</classifier>
       <scope>test</scope>
     </dependency>
     <dependency>
       <groupId>se.fk.rimfrost.framework.referensdata</groupId>
       <artifactId>rimfrost-framework-referensdata-interface</artifactId>
-      <version>1.1.1</version>
+      <version>1.2.0</version>
     </dependency>
     <dependency>
       <groupId>se.fk.rimfrost.framework.regel.oul</groupId>
@@ -58,17 +58,17 @@
     <dependency>
       <groupId>se.fk.rimfrost.adapter.permissions</groupId>
       <artifactId>rimfrost-adapter-permissions</artifactId>
-      <version>0.1.0</version>
+      <version>0.2.0</version>
     </dependency>
     <dependency>
       <groupId>se.fk.rimfrost.adapter.identity</groupId>
       <artifactId>rimfrost-adapter-identity</artifactId>
-      <version>0.0.2</version>
+      <version>0.1.0</version>
     </dependency>
     <dependency>
       <groupId>se.fk.rimfrost.framework.identitetprenumeration</groupId>
       <artifactId>rimfrost-framework-identitet-prenumeration-adapter</artifactId>
-      <version>0.0.2</version>
+      <version>0.1.0</version>
     </dependency>
     <dependency>
       <groupId>se.fk.rimfrost.identitet.uppdaterad</groupId>
